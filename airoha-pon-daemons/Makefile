@@ -4,12 +4,24 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=airoha-pon-daemons
 PKG_VERSION:=0.3.0
-PKG_RELEASE:=5
+PKG_RELEASE:=6
 PKG_URL:=https://github.com/pbs05/openwrt-pon-userspace/tree/main/airoha-pon-daemons
 
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-vendor.tar.zst
+PKG_SOURCE_URL:=@OPENWRT
+PKG_SOURCE_PROTO:=cargo-vendor-github
+PKG_VENDOR_REPO:=pbs05/openwrt-pon-userspace
+PKG_VENDOR_TAG:=c5c145a5dd551d78ae6384627b3257d3809ffdff
+PKG_VENDOR_SUBDIR:=airoha-pon-daemons/src
+PKG_VENDOR_HASH:=84c732f500bec89d7ee6fbccf51254a7cf747ac293d60941eb931f065de257fa
+PKG_HASH:=7cc830b2582c72f2787f4ce5d99d4bb27b676cb23b6017dc59e4563daac0440f
+
 PKG_LICENSE:=GPL-2.0-only
-PKG_LICENSE_FILES:=LICENSE
+PKG_LICENSE_FILES:=airoha-pon-daemons/src/LICENSE
 PKG_BUILD_PARALLEL:=1
+
+# Cargo project lives under the monorepo path inside the vendor tarball
+MAKE_PATH:=airoha-pon-daemons/src
 
 # Prefer OpenWrt core Rust (tools/rust); fall back to packages feed lang/rust
 RUST_PACKAGE_MK:=$(firstword $(wildcard \
@@ -36,12 +48,6 @@ endef
 
 define Package/airoha-pond/description
  OMCI and OAM protocol agent for Airoha PON interfaces.
-endef
-
-define Build/Prepare
-	mkdir -p $(PKG_BUILD_DIR)
-	$(CP) ./src/Cargo.toml ./src/Cargo.lock ./src/LICENSE $(PKG_BUILD_DIR)/
-	$(CP) ./src/src $(PKG_BUILD_DIR)/
 endef
 
 define Package/airoha-pond/install
